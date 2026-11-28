@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "author": "Projeto academico - simulacao",
+  "editor": "wokwi",
+  "parts": [
+    {"type":"wokwi-esp32-devkit-v1","id":"esp","top":0,"left":0,"attrs":{}},
+    {"type":"wokwi-potentiometer","id":"pot","top":-90,"left":-150,"attrs":{"value":"358"}},
+    {"type":"wokwi-led","id":"led","top":-55,"left":180,"attrs":{"color":"red"}},
+    {"type":"wokwi-resistor","id":"r","top":35,"left":170,"attrs":{"value":"220"}},
+    {"type":"wokwi-buzzer","id":"bz","top":140,"left":180,"attrs":{"volume":"0.1"}}
+  ],
+  "connections": [
+    ["esp:3V3","pot:VCC","red",[]],
+    ["esp:GND.1","pot:GND","black",[]],
+    ["pot:SIG","esp:34","green",[]],
+    ["esp:13","r:1","green",[]],
+    ["r:2","led:A","green",[]],
+    ["led:C","esp:GND.2","black",[]],
+    ["esp:14","bz:2","orange",[]],
+    ["bz:1","esp:GND.2","black",[]]
+  ]
+}
