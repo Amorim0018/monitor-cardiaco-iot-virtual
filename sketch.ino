@@ -41,7 +41,7 @@ void callback(char* topic, byte* payload, unsigned int length) {
   else return;
   Serial.printf("[MQTT RECEBIDO] %s t=%lu ms\n", cmd.c_str(), millis());
   updateOutputs();
-  publishState(statusTopic);
+  publishState(statusTopic.c_str());
 }
 void setup() {
   Serial.begin(115200);
