@@ -1,0 +1,13 @@
+MODELO LOGICO PYTHON — nao valida firmware, Wokwi ou MQTT
+T01: BPM=72 modo=AUTO LED=0 buzzer=0 PASS
+T02: BPM=85 modo=AUTO LED=0 buzzer=0 PASS
+T03: BPM=98 modo=AUTO LED=0 buzzer=0 PASS
+T04: BPM=115 modo=AUTO LED=1 buzzer=1 PASS
+T05: BPM=130 modo=AUTO LED=1 buzzer=1 PASS
+T06: BPM=45 modo=AUTO LED=1 buzzer=1 PASS
+T07: BPM=40 modo=AUTO LED=1 buzzer=1 PASS
+T08: BPM=78 modo=AUTO LED=0 buzzer=0 PASS
+T09: BPM=78 modo=ON LED=1 buzzer=1 PASS
+T10: BPM=78 modo=OFF LED=0 buzzer=0 PASS
+T11: BPM=78 modo=AUTO LED=0 buzzer=0 PASS
+11/11 casos aprovados no modelo independente

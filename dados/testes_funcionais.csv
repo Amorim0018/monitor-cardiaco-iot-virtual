@@ -1,0 +1,8 @@
+﻿teste,bpm_ficticio,modo,alerta,led,buzzer_estado_logico,evidencia
+1,57,AUTO,0,0,0,alerta_confirmado.png
+2,90,AUTO,0,0,0,alerta_confirmado.png
+3,117,AUTO,1,1,1,alerta_confirmado.png
+4,68,AUTO,0,0,0,retorno.png
+5,75,ON,0,1,1,on.png
+6,75,OFF,0,0,0,off_final.png
+7,75,AUTO,0,0,0,auto_final.png

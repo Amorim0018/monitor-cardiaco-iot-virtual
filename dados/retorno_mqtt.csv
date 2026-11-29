@@ -1,0 +1,4 @@
+﻿comando,envio_hora_local,recepcao_estado_hora_local,tempo_ms,evidencia
+ON,10:34:24.663,10:34:26.101,1438,on.png
+OFF,10:34:40.315,10:34:41.521,1206,off_final.png
+AUTO,10:34:54.916,10:34:56.067,1151,auto_final.png

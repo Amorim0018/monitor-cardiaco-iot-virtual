@@ -1,236 +1,83 @@
-# \# Sistema de Monitoramento Cardíaco IoT — Simulação Digital
+# Sistema de Monitoramento Cardíaco IoT — Simulação Digital
 
-# 
+Projeto acadêmico A3 da Faculdade de Computação e Informática da Universidade Presbiteriana Mackenzie. Relacionado ao ODS 3 — Saúde e Bem-Estar. Protótipo exclusivamente educacional, sem validação clínica.
 
-# \## Sobre o projeto
+## Acesso
 
-# 
+- [Simulação Wokwi](https://wokwi.com/projects/482044589672558593)
+- [Vídeo-demonstrativo](https://youtu.be/Qrh6y7HJkG8)
+- [Repositório GitHub](https://github.com/Amorim0018/monitor-cardiaco-iot-virtual)
 
-# Projeto acadêmico desenvolvido para a atividade A3 da Faculdade de Computação e Informática da Universidade Presbiteriana Mackenzie.
+## Hardware virtual e montagem
 
-# 
+| Componente | Função / conexão |
+|---|---|
+| ESP32 DevKit V1 | Processamento e Wi-Fi |
+| Potenciômetro | VCC 3V3, GND, SIG GPIO34; entrada fictícia de 40 a 140 BPM |
+| LED vermelho + resistor 220 Ω | GPIO13 → resistor → ânodo; cátodo → GND |
+| Buzzer virtual | GPIO14 → pino 2, pino 1 → GND |
+| MAX30102 | Previsto para futura implementação física; não simulado opticamente |
 
-# O projeto apresenta um sistema de monitoramento cardíaco baseado em Internet das Coisas (IoT), utilizando um ESP32 virtual para processamento de valores fictícios de frequência cardíaca, acionamento de alertas e comunicação remota por meio do protocolo MQTT.
+![Montagem virtual corrigida em execução](docs/montagem_execucao.png)
 
-# 
+Veja também [esquema de ligações](docs/montagem.png), [arquitetura](docs/arquitetura.png) e [fluxograma](docs/fluxograma.png). A montagem é exclusivamente virtual.
 
-# A proposta está relacionada ao Objetivo de Desenvolvimento Sustentável 3 (ODS 3) — Saúde e Bem-Estar.
+## Software e protocolo
 
-# 
+Firmware C++ em `sketch.ino`, circuito em `diagram.json` e dependência `PubSubClient` em `libraries.txt`. `setup()` inicializa saídas, ADC, Wi-Fi e MQTT; `loop()` atualiza a entrada e os atuadores, gerencia reconexão e publica telemetria a cada 2 s de tempo simulado; `callback()` interpreta comandos e publica confirmação. `updateOutputs()` altera o LED e o estado do buzzer; `publishState()` publica JSON. A correção do compilador utiliza `publishState(statusTopic.c_str())`.
 
-# \## Objetivo
+No modo AUTO, valores fictícios abaixo de 50 ou acima de 100 BPM acionam os atuadores. ON e OFF forçam os estados; AUTO retorna ao controle automático. Esses limiares são didáticos.
 
-# 
+| Configuração | Valor |
+|---|---|
+| Wi-Fi | Wokwi-GUEST |
+| Broker | broker.emqx.io |
+| ESP32 | TCP 1883, sem TLS |
+| MQTTX Web | WSS 8084, caminho /mqtt |
+| MQTT | 3.1.1; QoS 0; retain desativado |
 
-# Desenvolver um protótipo virtual capaz de representar valores de frequência cardíaca, acionar mecanismos de alerta e realizar monitoramento e controle remoto pela internet.
+Prefixo da demonstração: `a3/monitor-virtual/8f43c2d9`. Ao reproduzir, escolha um prefixo aleatório exclusivo na variável `BASE` e use-o em todos os tópicos do MQTTX. Broker público: apenas dados fictícios, sem dados pessoais ou de saúde.
 
-# 
+| Tópico (sufixo) | Direção | Conteúdo |
+|---|---|---|
+| `/telemetria` | ESP32 → MQTTX | JSON periódico |
+| `/comando` | MQTTX → ESP32 | Plaintext ON, OFF ou AUTO |
+| `/estado` | ESP32 → MQTTX | JSON de confirmação |
 
-# \## Tecnologias utilizadas
+O JSON contém `bpm_simulado`, `alerta`, `led`, `buzzer`, `modo`, `simulado` e `t_sim_ms`. O último campo é o relógio interno, não latência.
 
-# 
+## Como executar
 
-# \- ESP32 DevKit V1
+1. Abra o link do Wokwi acima ou crie um projeto ESP32 e importe os três arquivos da raiz.
+2. Adicione PubSubClient no Library Manager, se necessário. Use um prefixo exclusivo.
+3. Inicie a simulação, abra o monitor serial e aguarde conexão ao EMQX.
+4. Abra https://mqttx.app/web, crie conexão WSS ao broker na porta 8084, caminho /mqtt, versão 3.1.1 e sem credenciais.
+5. Assine `/telemetria` e `/estado` com o prefixo escolhido. Gire o potenciômetro para testar AUTO.
+6. Publique ON, OFF e AUTO em `/comando`, em Plaintext e sem Retain. Observe o LED e os estados publicados.
 
-# \- Wokwi
+## Resultados observados (29/11/2026)
 
-# \- Arduino e C++
+| Teste | BPM fictício | Modo | LED | Buzzer (estado lógico) |
+|---|---:|---|---|---|
+| 1 | 57 | AUTO | 0 | 0 |
+| 2 | 90 | AUTO | 0 | 0 |
+| 3 | 117 | AUTO | 1 | 1 |
+| 4 | 68 | AUTO | 0 | 0 |
+| 5 | 75 | ON | 1 | 1 |
+| 6 | 75 | OFF | 0 | 0 |
+| 7 | 75 | AUTO | 0 | 0 |
 
-# \- PubSubClient
+- Retorno MQTT: ON 1.438 ms, OFF 1.206 ms, AUTO 1.151 ms; média 1.265 ms (três comandos).
+- Cadência interna de telemetria: 2.015, 2.015, 2.019 e 2.015 ms; média 2.016 ms (quatro intervalos).
+- São tempos calculados dos horários mostrados nas capturas, não latências isoladas de cada componente. As 12 latências individuais exigidas não estão disponíveis. O buzzer foi verificado pelo estado lógico, não pela prova acústica das imagens.
+- O modelo Python independente também verificou 11 cenários; não é teste do firmware.
 
-# \- Protocolo MQTT
+[Evidências](docs/evidencias/README.md) · [Planilha](dados/A3_Resultados_Finais.xlsx) · [Dados](dados/) · [Teste de lógica](tests/test_modelo.py)
 
-# \- Broker EMQX
+![Tempos de retorno](docs/grafico_retorno_mqtt.png)
 
-# \- MQTTX Web
+![Intervalos de publicação](docs/grafico_intervalos.png)
 
-# \- Microsoft Excel
+## Limitações e trabalhos futuros
 
-# 
-
-# \## Componentes
-
-# 
-
-# | Componente | Função |
-
-# |---|---|
-
-# | ESP32 DevKit V1 | Processamento e comunicação Wi-Fi |
-
-# | Potenciômetro | Geração de valores fictícios de BPM |
-
-# | LED vermelho | Alerta visual |
-
-# | Buzzer | Alerta sonoro |
-
-# | Resistor de 220 ohms | Limitação de corrente do LED |
-
-# | MAX30102 | Sensor previsto para uma futura implementação física |
-
-# 
-
-# \## Funcionamento
-
-# 
-
-# O potenciômetro virtual representa valores fictícios de frequência cardíaca entre 40 e 140 BPM.
-
-# 
-
-# O sistema utiliza uma faixa didática de operação entre 50 e 100 BPM.
-
-# 
-
-# \- Abaixo de 50 BPM: alerta ativado.
-
-# \- Entre 50 e 100 BPM: alerta desativado.
-
-# \- Acima de 100 BPM: alerta ativado.
-
-# 
-
-# Os dados são publicados por meio do protocolo MQTT no formato JSON.
-
-# 
-
-# \## Comunicação MQTT
-
-# 
-
-# Broker: broker.emqx.io
-
-# 
-
-# Porta TCP do ESP32: 1883
-
-# 
-
-# Porta WebSocket segura do MQTTX: 8084
-
-# 
-
-# Protocolo: MQTT 3.1.1
-
-# 
-
-# Path WebSocket: /mqtt
-
-# 
-
-# \### Tópicos
-
-# 
-
-# \- a3/monitor-virtual/8f43c2d9/telemetria
-
-# \- a3/monitor-virtual/8f43c2d9/estado
-
-# \- a3/monitor-virtual/8f43c2d9/comando
-
-# 
-
-# Os tópicos devem corresponder à variável BASE definida no firmware. Recomenda-se utilizar um identificador exclusivo para cada reprodução.
-
-# 
-
-# \### Comandos remotos
-
-# 
-
-# | Comando | Função |
-
-# |---|---|
-
-# | ON | Ativa os atuadores |
-
-# | OFF | Desativa os atuadores |
-
-# | AUTO | Retorna ao funcionamento automático |
-
-# 
-
-# Os comandos devem ser enviados no formato Plaintext, com QoS 0 e Retain desativado.
-
-# 
-
-# \## Como executar o projeto
-
-# 
-
-# 1\. Acesse https://wokwi.com/projects/new/esp32.
-
-# 2\. Copie o conteúdo do arquivo sketch.ino.
-
-# 3\. Copie o conteúdo do arquivo diagram.json.
-
-# 4\. Adicione a biblioteca PubSubClient.
-
-# 5\. Inicie a simulação.
-
-# 6\. Acesse https://mqttx.app/web.
-
-# 7\. Configure a conexão com o broker EMQX.
-
-# 8\. Realize a assinatura dos tópicos de telemetria e estado.
-
-# 9\. Altere o potenciômetro e observe os resultados.
-
-# 10\. Teste os comandos ON, OFF e AUTO.
-
-# 
-
-# \## Resultados
-
-# 
-
-# Os testes realizados no ambiente virtual demonstraram o funcionamento da comunicação MQTT, do monitoramento remoto, do acionamento automático e do controle remoto dos atuadores.
-
-# 
-
-# As evidências encontram-se na pasta docs/evidencias.
-
-# 
-
-# Os resultados e os registros dos testes estão disponíveis na pasta dados. Os eventuais tempos hipotéticos são identificados como ilustrativos e não representam medições experimentais.
-
-# 
-
-# \## Limitações
-
-# 
-
-# O projeto foi desenvolvido em ambiente de simulação digital devido à indisponibilidade dos componentes físicos.
-
-# 
-
-# Os valores de frequência cardíaca são fictícios. Não foi realizada validação clínica ou avaliação da precisão do sensor MAX30102.
-
-# 
-
-# O broker público deve ser utilizado exclusivamente com dados fictícios e sem informações pessoais.
-
-# 
-
-# \## Links do projeto
-
-# 
-
-# Simulação Wokwi: https://wokwi.com/projects/482044589672558593
-
-# 
-
-# Vídeo-demonstrativo: https://youtu.be/Qrh6y7HJkG8
-
-# 
-
-# \## Instituição
-
-# 
-
-# Universidade Presbiteriana Mackenzie — Faculdade de Computação e Informática.
-
-# 
-
-# Projeto exclusivamente acadêmico, sem finalidade de diagnóstico médico.
-
+Não houve implementação física nem validação clínica. O sensor MAX30102 é apenas proposto. A avaliação da simulação e a aceitação da substituição do hardware físico dependem do professor. Futuras etapas incluem medição individual, avaliação acústica, validação física e segurança com autenticação e TLS de ponta a ponta.
